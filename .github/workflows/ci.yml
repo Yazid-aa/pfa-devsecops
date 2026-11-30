@@ -1,0 +1,46 @@
+name: DevSecOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  policy-check:
+    name: Policy-as-Code (Conftest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dockerfile
+        run: docker run --rm -v "$PWD:/project" openpolicyagent/conftest test app/Dockerfile -p policies --namespace dockerfile
+      - name: Docker Compose
+        run: docker run --rm -v "$PWD:/project" openpolicyagent/conftest test docker-compose.yml -p policies --namespace compose
+
+  scan-repo:
+    name: Scan du depot (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          skip-dirs: tests
+          exit-code: "1"
+
+  build-and-scan-image:
+    name: Build + scan de l'image
+    runs-on: ubuntu-latest
+    needs: [policy-check, scan-repo]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t pfa-app:${{ github.sha }} ./app
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: pfa-app:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
