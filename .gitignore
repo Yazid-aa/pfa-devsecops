@@ -4,3 +4,5 @@
 *.tfvars
 *.pem
 .env
+plan.out
+plan.json
