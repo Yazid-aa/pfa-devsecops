@@ -33,7 +33,7 @@ jobs:
   build-and-scan-image:
     name: Build + scan de l'image
     runs-on: ubuntu-latest
-    needs: [policy-check, scan-repo]
+    needs: [policy-check, policy-terraform, scan-repo]
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -44,3 +44,32 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+
+  policy-terraform:
+    name: Policy-as-Code (Terraform + Compose supervision + tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Plan Terraform
+        working-directory: infra/terraform
+        run: |
+          terraform init
+          terraform plan -out=plan.out
+          terraform show -json plan.out > plan.json
+
+      - name: Conftest sur le plan Terraform
+        run: docker run --rm -v "$PWD:/project" openpolicyagent/conftest test infra/terraform/plan.json -p policies --namespace terraform
+
+      - name: Conftest sur le Compose de supervision
+        run: docker run --rm -v "$PWD:/project" openpolicyagent/conftest test monitoring/docker-compose.yml -p policies --namespace compose
+
+      - name: Test des regles (un Dockerfile non conforme DOIT etre rejete)
+        run: |
+          if docker run --rm -v "$PWD:/project" openpolicyagent/conftest test tests/bad/Dockerfile -p policies --namespace dockerfile; then
+            echo "ERREUR : les regles auraient du bloquer ce Dockerfile"
+            exit 1
+          fi
+          echo "OK : le Dockerfile non conforme est bien bloque"
