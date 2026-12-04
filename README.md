@@ -19,19 +19,21 @@ d'une infrastructure hybride (cloud public + on-premise).
 | Remédiation | Script Python (webhook) | Redémarrage automatique du site en panne |
 
 ## Structure du dépôt
-.
-├── app/ # Application Flask + Dockerfile
-├── policies/ # Règles Rego (Policy-as-Code)
-├── infra/
-│ ├── terraform/ # Cloud simulé (réseau + conteneur)
-│ └── ansible/ # Déploiement de la VM on-premise
-├── monitoring/ # Prometheus, Alertmanager, Grafana
-├── remediation/ # Script de remédiation automatique
-├── tests/bad/ # Dockerfile volontairement non conforme (test des règles)
-├── docs/captures/ # Captures de preuve pour le rapport
-├── .github/workflows/ # Pipeline CI
-└── docker-compose.yml # Lancement local de l'application
 
+```text
+.
+├── app/                  # Application Flask + Dockerfile
+├── policies/             # Règles Rego (Policy-as-Code)
+├── infra/
+│   ├── terraform/        # Cloud simulé (réseau + conteneur)
+│   └── ansible/          # Déploiement de la VM on-premise
+├── monitoring/           # Prometheus, Alertmanager, Grafana
+├── remediation/          # Script de remédiation automatique
+├── tests/bad/            # Dockerfile non conforme (test des règles)
+├── docs/captures/        # Captures de preuve pour le rapport
+├── .github/workflows/    # Pipeline CI
+└── docker-compose.yml    # Lancement local de l'application
+```
 
 ## Règles Policy-as-Code
 
