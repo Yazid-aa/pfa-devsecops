@@ -1,0 +1,11 @@
+route:
+  receiver: remediation
+  group_wait: 5s
+  group_interval: 10s
+  repeat_interval: 1m
+
+receivers:
+  - name: remediation
+    webhook_configs:
+      - url: "http://172.26.91.93:9095/"
+        send_resolved: false
