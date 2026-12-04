@@ -1,0 +1,28 @@
+- name: Deploiement on-premise
+  hosts: onprem
+  become: true
+  tasks:
+    - name: Installer Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: true
+
+    - name: Demarrer Docker
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Copier l'application
+      copy:
+        src: ../../app/
+        dest: /opt/pfa-app/
+
+    - name: Construire l'image
+      command: docker build -t pfa-app-onprem:1.0 /opt/pfa-app
+
+    - name: Relancer le conteneur
+      shell: |
+        docker rm -f onprem-app || true
+        docker run -d --name onprem-app --restart unless-stopped -p 5000:5000 pfa-app-onprem:1.0

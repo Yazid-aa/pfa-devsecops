@@ -1,0 +1,10 @@
+groups:
+  - name: disponibilite
+    rules:
+      - alert: SiteInaccessible
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Le site {{ $labels.job }} est inaccessible"
