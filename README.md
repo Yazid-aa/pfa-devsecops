@@ -1,3 +1,4 @@
+![CI](https://github.com/Yazid-aa/pfa-devsecops/actions/workflows/ci.yml/badge.svg)
 # Chaîne DevSecOps « Policy-as-Code » pour une infrastructure hybride
 
 ```mermaid
