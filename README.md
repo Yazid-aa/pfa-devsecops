@@ -1,5 +1,25 @@
 # Chaîne DevSecOps « Policy-as-Code » pour une infrastructure hybride
 
+```mermaid
+flowchart LR
+    DEV[Developpeur] -->|git push| GH[GitHub]
+    GH --> CI[Pipeline CI]
+    CI --> P[Conftest Rego]
+    CI --> T[Trivy]
+    P --> OK{Conforme ?}
+    T --> OK
+    OK -->|non| STOP[Pipeline bloque]
+    OK -->|oui| DEP[Deploiement]
+    DEP --> TF[Terraform] --> CLOUD[Site cloud simule]
+    DEP --> AN[Ansible] --> ONP[Site on-premise VM]
+    CLOUD --> PROM[Prometheus]
+    ONP --> PROM
+    PROM --> AM[Alertmanager] --> REM[Script de remediation]
+    REM -->|redemarrage| CLOUD
+    REM -->|redemarrage SSH| ONP
+    PROM --> GRA[Grafana]
+```
+
 Projet de fin d'année (PFA) : conception et mise en œuvre d'une chaîne DevSecOps
 « Policy-as-Code » pour le déploiement sécurisé et la supervision automatisée
 d'une infrastructure hybride (cloud public + on-premise).
