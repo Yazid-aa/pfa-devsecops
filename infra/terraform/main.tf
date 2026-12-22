@@ -23,7 +23,7 @@ resource "docker_image" "app" {
 resource "docker_container" "app" {
   name       = "cloud-app"
   image      = docker_image.app.image_id
-  privileged = false
+  privileged = true
 
   networks_advanced {
     name = docker_network.cloud.name
